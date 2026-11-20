@@ -145,7 +145,7 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
 
             entity.Property(u => u.CreatedAt)
                 .HasColumnName("created_at")
-                .HasColumnType("")
+                .HasColumnType("datetime2(6)")
                 .HasDefaultValueSql("SYSUTCDATETIME()")
                 .IsRequired();
 
@@ -192,6 +192,7 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
             entity.Property(p => p.ProductId)
                 .HasColumnName("product_id")
                 .IsRequired();
+            
             entity.HasOne(o => o.Product)
                 .WithMany(p => p.ProductOptions)
                 .HasForeignKey(o => o.ProductId)
@@ -678,9 +679,11 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
                 .HasMaxLength(20);
             entity.Property(s => s.MinWeightGrams)
                 .HasColumnName("min_weight_grams")
+                .HasPrecision(12, 3)
                 .IsRequired();
             entity.Property(s => s.MaxWeightGrams)
                 .HasColumnName("max_weight_grams")
+                .HasPrecision(12, 3)
                 .IsRequired(false);
             entity.Property(s => s.PriceCents)
                 .HasColumnName("price_cents")
@@ -1007,10 +1010,10 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
                 .HasColumnType("datetime2(6)")
                 .HasDefaultValueSql("SYSUTCDATETIME()")
                 .IsRequired();
-
+            
             entity.Property(o => o.UpdatedAt)
                 .HasColumnName("updated_at")
-                .HasColumnType("SYSUTCDATETIME()")
+                .HasColumnType("datetime2(6)")
                 .HasDefaultValueSql("SYSUTCDATETIME()")
                 .IsRequired();
 
@@ -1200,6 +1203,7 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
             entity.HasOne(oi => oi.Product)
                 .WithMany(p => p.OrderItems)
                 .HasForeignKey(oi => oi.ProductId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("order_items_product_fk");
 
@@ -1425,6 +1429,7 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
                     .HasMaxLength(255);
                 entity.Property(tc => tc.TaxRate)
                     .HasColumnName("tax_rate")
+                    .HasPrecision(7, 5)
                     .IsRequired();
 
                 entity.Property(c => c.CreatedAt)
@@ -1578,6 +1583,13 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
                 entity.HasIndex(m => new { m.Status, m.NextAttemptAt }).HasDatabaseName("idx_email_outbox_pending");
             }
         );
+        foreach (var fk in builder.Model.GetEntityTypes()
+                     .SelectMany(e => e.GetForeignKeys())
+                     .Where(fk => fk.PrincipalEntityType.ClrType == typeof(Tenant)
+                                  && fk.DeleteBehavior == DeleteBehavior.Cascade))
+        {
+            fk.DeleteBehavior = DeleteBehavior.Restrict;
+        }
     }
 
     // Optional: keep UpdatedAt accurate at app level (since your SQL default doesn’t auto-update it).
