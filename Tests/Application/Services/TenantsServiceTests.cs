@@ -20,6 +20,7 @@ public class TenantsServiceTests
     {
         var options = new DbContextOptionsBuilder<CmsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(new InMemoryRowVersionInterceptor())
             .Options;
 
         return new CmsDbContext(options);
@@ -96,7 +97,7 @@ public class TenantsServiceTests
             Name = "Tenant",
             SubDomain = "tenant",
             NotificationEmail = "tenant@example.com",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         var tenantContext = new Mock<ITenantContext>();
@@ -125,7 +126,7 @@ public class TenantsServiceTests
             Name = "Old",
             SubDomain = "old",
             NotificationEmail = "tenant@example.com",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         db.Tenants.Add(tenant);
@@ -202,7 +203,7 @@ public class TenantsServiceTests
             Name = "TenantA",
             SubDomain = "a",
             NotificationEmail = "tenant@example.com",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         db.Tenants.Add(tenant);
@@ -238,7 +239,7 @@ public class TenantsServiceTests
             Name = "Tenant",
             SubDomain = "tenant",
             NotificationEmail = "tenant@example.com",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         db.Tenants.Add(tenant);
@@ -279,7 +280,7 @@ public class TenantsServiceTests
             Name = "TenantA",
             SubDomain = "a",
             NotificationEmail = "tenant@example.com",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         var tenantB = new Tenant
@@ -288,7 +289,7 @@ public class TenantsServiceTests
             Name = "TenantB",
             SubDomain = "b",
             NotificationEmail = "tenant@example.com",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         db.Tenants.AddRange(tenantA, tenantB);

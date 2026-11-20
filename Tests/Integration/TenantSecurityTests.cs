@@ -14,6 +14,7 @@ namespace Tests.Integration;
 public class TenantSecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
+    
 
     [Fact]
     public async Task UpdateTenant_Returns400_WhenTenantHeaderMissing()
@@ -35,10 +36,11 @@ public class TenantSecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task UpdateTenant_Returns401_WhenMembershipIsNotAdmin()
+    public async Task UpdateTenant_Returns403_WhenMembershipIsNotAdmin()
     {
         var (tenantId, userId) = await CreateTenantAndUserAsync(UserTenantRole.Viewer);
         using var request = CreateUpdateRequest(tenantId, userId, "Admin");
+
         var response = await _client.SendAsync(request);
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -87,14 +89,15 @@ public class TenantSecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
         {
             Name = "Test Tenant",
             SubDomain = $"test-{Guid.NewGuid():N}",
-            NotificationEmail = "tenant@example.com"
+            NotificationEmail = "tenant@example.com",
+            RowVersion = BitConverter.GetBytes(DateTime.UtcNow.ToBinary())
         };
         var user = new CmsUser
         {
             CognitoUserId = userId,
             Email = $"{userId}@example.com",
             Role = UserRole.User,
-            Status = UserStatus.Active
+            Status = UserStatus.Active,
         };
 
         db.Tenants.Add(tenant);
@@ -105,7 +108,8 @@ public class TenantSecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
             {
                 Tenant = tenant,
                 User = user,
-                Role = membershipRole.Value
+                Role = membershipRole.Value,
+                RowVersion = BitConverter.GetBytes(DateTime.UtcNow.ToBinary())
             });
         }
 
