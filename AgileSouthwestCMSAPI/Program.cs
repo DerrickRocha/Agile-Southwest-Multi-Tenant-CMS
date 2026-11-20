@@ -53,7 +53,10 @@ if (!isTest) // Only add MySQL in non-test environments
     builder.WebHost.ConfigureKestrel(serverOptions =>
     {
         // This tells Kestrel to listen for requests on any IP address assigned to your Mac, on port 5100 [citation:3][citation:10]
-        serverOptions.ListenAnyIP(5100);
+       // serverOptions.ListenAnyIP(5100);
+       
+       serverOptions.AddServerHeader = false;
+       serverOptions.Limits.MaxRequestBodySize = 16_000;
     
         // If you still have issues, you can explicitly bind to your specific IP:
         // serverOptions.Listen(IPAddress.Parse("10.0.0.124"), 5100);
@@ -65,7 +68,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(opts => { opts.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase; });
 
 // CORS
-builder.Services.AddCors(options =>
+/*builder.Services.AddCors(options =>
 {
     options.AddPolicy("Default", policy =>
     {
@@ -88,7 +91,7 @@ builder.Services.AddCors(options =>
                 .AllowAnyMethod();
         }
     });
-});
+});*/
 
 // Authentication
 builder.Services
