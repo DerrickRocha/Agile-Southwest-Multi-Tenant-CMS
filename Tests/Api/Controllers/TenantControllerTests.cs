@@ -16,14 +16,16 @@ public class TenantControllerTests
     [Fact]
     public async Task GetTenant_ReturnsOk_WithTenant()
     {
-        var fixedDate = new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Utc);
+        var fixedDate = new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Utc)
+            .ToBinary();
+        var binaryDate = BitConverter.GetBytes(fixedDate);
         var result = new GetTenantResult
         {
             TenantId = 1,
             Name = "Test Tenant",
             SubDomain = "test",
             CustomDomain = "",
-            RowVersion = fixedDate
+            RowVersion =  binaryDate
         };
 
         _tenantService
@@ -56,7 +58,7 @@ public class TenantControllerTests
             Name = "Tenant",
             SubDomain = "tenant",
             CustomDomain = "",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         _tenantService
@@ -88,7 +90,7 @@ public class TenantControllerTests
             Name = "Updated",
             SubDomain = "updated",
             CustomDomain = "",
-            RowVersion = fixedDate
+            RowVersion = BitConverter.GetBytes(fixedDate.ToBinary())
         };
 
         _tenantService

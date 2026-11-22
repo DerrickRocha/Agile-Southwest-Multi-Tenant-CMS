@@ -22,6 +22,7 @@ public class AuthServiceTests
     {
         var options = new DbContextOptionsBuilder<CmsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(new InMemoryRowVersionInterceptor())
             .Options;
 
         return new CmsDbContext(options);
@@ -162,7 +163,8 @@ public class AuthServiceTests
             SubDomain = "test",
             NotificationEmail = "test@test.com",
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            UpdatedAt = DateTime.UtcNow,
+            RowVersion = BitConverter.GetBytes(DateTime.UtcNow.ToBinary())
         };
 
         db.Tenants.Add(tenant);
@@ -206,7 +208,8 @@ public class AuthServiceTests
             SubDomain = "test",
             NotificationEmail = "test@test.com",
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            UpdatedAt = DateTime.UtcNow,
+            RowVersion = BitConverter.GetBytes(DateTime.UtcNow.ToBinary())
         };
 
         db.Tenants.Add(tenant);

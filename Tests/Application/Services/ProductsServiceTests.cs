@@ -16,6 +16,7 @@ public class ProductsServiceTests
     {
         var options = new DbContextOptionsBuilder<CmsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(new InMemoryRowVersionInterceptor())
             .Options;
 
         return new CmsDbContext(options);
@@ -270,7 +271,7 @@ public class ProductsServiceTests
 
         var service = new ProductsService(tenantContext.Object, db, true);
         
-        db.TaxCategories.Add(new TaxCategory { Id = 1, TenantId = 1, Name = "Tax Category", TaxRate = 0});
+        db.TaxCategories.Add(new TaxCategory { Id = 1, TenantId = 1, Name = "Tax Category", TaxRate = 0, RowVersion = Guid.NewGuid().ToByteArray()});
         await db.SaveChangesAsync();
 
         var request = new ProductRequest

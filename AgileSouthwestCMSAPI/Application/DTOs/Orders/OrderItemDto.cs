@@ -2,7 +2,7 @@ namespace AgileSouthwestCMSAPI.Application.DTOs.Orders;
 
 public record OrderItemDto(
     int Id,
-    int ProductId,
+    int? ProductId,
     string ProductName,
     string? ProductSku,
     int Quantity,

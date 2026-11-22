@@ -3,6 +3,7 @@ using System;
 using AgileSouthwestCMSAPI.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -11,16 +12,18 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AgileSouthwestCMSAPI.Migrations
 {
     [DbContext(typeof(CmsDbContext))]
-    [Migration("20261022214656_AddEmailOutbox")]
-    partial class AddEmailOutbox
+    [Migration("20261112025015_initialMigration")]
+    partial class initialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.1")
-                .HasAnnotation("Relational:MaxIdentifierLength", 64);
+                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("AgileSouthwestCMSAPI.Domain.Entities.CmsUser", b =>
                 {
@@ -29,45 +32,47 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("CognitoUserId")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("cognito_user_id");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("email");
 
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("role");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("status");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -89,29 +94,32 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("CmsUserId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("email");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("TenantId")
@@ -120,9 +128,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -154,23 +162,25 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("Attempts")
                         .HasColumnType("int")
                         .HasColumnName("attempts");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("LastError")
                         .HasMaxLength(1000)
-                        .HasColumnType("varchar(1000)")
+                        .HasColumnType("nvarchar(1000)")
                         .HasColumnName("last_error");
 
                     b.Property<DateTime>("NextAttemptAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("next_attempt_at");
 
                     b.Property<int>("OrderId")
@@ -178,13 +188,13 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnName("order_id");
 
                     b.Property<DateTime?>("SentAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("sent_at");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("status");
 
                     b.Property<int>("TenantId")
@@ -194,14 +204,14 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("type");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -222,19 +232,21 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("ContentType")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("content_type");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<long?>("FileSize")
@@ -243,13 +255,14 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<string>("OriginalFileName")
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("original_filename");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("TenantId")
@@ -258,14 +271,14 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Url")
                         .IsRequired()
                         .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)")
+                        .HasColumnType("nvarchar(2048)")
                         .HasColumnName("url");
 
                     b.HasKey("Id");
@@ -289,14 +302,16 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<int>("ProductId")
@@ -309,10 +324,11 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("quantity");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("StoreId")
@@ -325,9 +341,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -367,47 +383,49 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("AdminNotes")
-                        .HasColumnType("TEXT")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("admin_notes");
 
                     b.Property<string>("BillingAddressLine1")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("billing_address_line1");
 
                     b.Property<string>("BillingAddressLine2")
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("billing_address_line2");
 
                     b.Property<string>("BillingCity")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("billing_city");
 
                     b.Property<string>("BillingCountry")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("billing_country");
 
                     b.Property<string>("BillingPostalCode")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
+                        .HasColumnType("nvarchar(20)")
                         .HasColumnName("billing_postal_code");
 
                     b.Property<string>("BillingState")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("billing_state");
 
                     b.Property<string>("CouponCode")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("coupon_code");
 
                     b.Property<int>("CouponDiscountCents")
@@ -418,26 +436,26 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
+                        .HasColumnType("nvarchar(20)")
                         .HasColumnName("currency");
 
                     b.Property<string>("CustomerEmail")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("customer_email");
 
                     b.Property<string>("CustomerFirstName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("customer_first_name");
 
                     b.Property<int?>("CustomerId")
@@ -447,20 +465,20 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.Property<string>("CustomerLastName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("customer_last_name");
 
                     b.Property<string>("CustomerNotes")
-                        .HasColumnType("TEXT")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("customer_notes");
 
                     b.Property<string>("CustomerPhone")
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("customer_phone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<int>("DiscountCents")
@@ -471,30 +489,30 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<string>("FulfillmentStatus")
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("fulfillment_status");
 
                     b.Property<string>("IdempotencyKey")
                         .HasMaxLength(64)
-                        .HasColumnType("varchar(64)")
+                        .HasColumnType("nvarchar(64)")
                         .HasColumnName("idempotency_key");
 
                     b.Property<string>("IpAddress")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("nvarchar(45)")
                         .HasColumnName("ip_address");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("order_number");
 
                     b.Property<string>("OrderType")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Standard")
                         .HasColumnName("order_type");
 
@@ -508,7 +526,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Unpaid")
                         .HasColumnName("payment_status");
 
@@ -518,21 +536,22 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("refunded_amount_cents");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<string>("ShippingAddressLine1")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("shipping_address_line1");
 
                     b.Property<string>("ShippingAddressLine2")
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("shipping_address_line2");
 
                     b.Property<int>("ShippingCents")
@@ -544,19 +563,19 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.Property<string>("ShippingCity")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("shipping_city");
 
                     b.Property<string>("ShippingCountry")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("shipping_country");
 
                     b.Property<string>("ShippingPostalCode")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
+                        .HasColumnType("nvarchar(20)")
                         .HasColumnName("shipping_postal_code");
 
                     b.Property<int?>("ShippingRateId")
@@ -565,14 +584,14 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<string>("ShippingState")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("shipping_state");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Pending")
                         .HasColumnName("status");
 
@@ -596,12 +615,12 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("UserAgent")
-                        .HasColumnType("TEXT")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("user_agent");
 
                     b.HasKey("Id");
@@ -640,7 +659,8 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.HasIndex("TenantId", "IdempotencyKey")
                         .IsUnique()
-                        .HasDatabaseName("uk_tenant_idempotency_key");
+                        .HasDatabaseName("uk_tenant_idempotency_key")
+                        .HasFilter("[idempotency_key] IS NOT NULL");
 
                     b.HasIndex("TenantId", "OrderNumber")
                         .IsUnique()
@@ -662,14 +682,16 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<int>("DiscountCents")
@@ -680,11 +702,11 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(500)
-                        .HasColumnType("varchar(500)")
+                        .HasColumnType("nvarchar(500)")
                         .HasColumnName("image_url");
 
                     b.Property<string>("OptionDetails")
-                        .HasColumnType("JSON")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("option_details");
 
                     b.Property<int>("OrderId")
@@ -698,22 +720,23 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.Property<string>("ProductName")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("product_name");
 
                     b.Property<string>("ProductSku")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("product_sku");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int")
                         .HasColumnName("quantity");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int?>("TaxCategoryId")
@@ -740,9 +763,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("WeightGrams")
                         .HasColumnType("int")
@@ -774,44 +797,46 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("ChangedBy")
                         .HasColumnType("int")
                         .HasColumnName("changed_by_id");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("NewFulfillmentStatus")
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("new_fulfillment_status");
 
                     b.Property<string>("NewPaymentStatus")
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("new_payment_status");
 
                     b.Property<string>("NewStatus")
                         .IsRequired()
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("new_status");
 
                     b.Property<string>("OldFulfillmentStatus")
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("old_fulfillment_status");
 
                     b.Property<string>("OldPaymentStatus")
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("old_payment_status");
 
                     b.Property<string>("OldStatus")
                         .IsRequired()
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("old_status");
 
                     b.Property<int>("OrderId")
@@ -821,13 +846,14 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("reason");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("TenantId")
@@ -836,9 +862,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -861,35 +887,37 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("AmountCents")
                         .HasColumnType("int")
                         .HasColumnName("amount_cents");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Usd")
                         .HasColumnName("currency");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("ErrorCode")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("error_code");
 
                     b.Property<string>("ErrorMessage")
-                        .HasColumnType("TEXT")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("error_message");
 
                     b.Property<int?>("GatewayFeeCents")
@@ -900,13 +928,13 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Stripe")
                         .HasColumnName("gateway_name");
 
                     b.Property<string>("GatewayTransactionId")
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("gateway_transaction_id");
 
                     b.Property<int>("OrderId")
@@ -914,20 +942,21 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnName("order_id");
 
                     b.Property<string>("RawGatewayResponse")
-                        .HasColumnType("JSON")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("raw_gateway_response");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Pending")
                         .HasColumnName("status");
 
@@ -939,15 +968,15 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Authorize")
                         .HasColumnName("transaction_type");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -973,47 +1002,50 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("BasePriceCents")
                         .HasColumnType("int")
                         .HasColumnName("base_price_cents");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("longtext")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("description");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasColumnName("is_active");
 
                     b.Property<bool>("IsEnhancedPaymentRequired")
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasColumnName("is_enhanced_payment_required");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("name");
 
                     b.Property<bool>("RequiresShipping")
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasColumnName("requires_shipping");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("TaxCategoryId")
@@ -1026,9 +1058,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int>("WeightGrams")
                         .HasColumnType("int")
@@ -1060,14 +1092,16 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<int>("ImageId")
@@ -1076,7 +1110,7 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<bool>("IsPrimary")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasDefaultValue(false)
                         .HasColumnName("is_primary");
 
@@ -1090,8 +1124,9 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("product_id");
 
-                    b.Property<DateTime>("RowVersion")
-                        .HasColumnType("datetime(6)");
+                    b.Property<byte[]>("RowVersion")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int")
@@ -1099,9 +1134,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1137,34 +1172,37 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<bool>("IsRequired")
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasColumnName("is_required");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("name");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int")
                         .HasColumnName("product_id");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("TenantId")
@@ -1173,9 +1211,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1195,24 +1233,26 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasColumnName("is_active");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("name");
 
                     b.Property<int>("PriceDeltaCents")
@@ -1223,10 +1263,11 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("option_id");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("SalePriceDeltaCents")
@@ -1239,9 +1280,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1261,28 +1302,32 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<decimal?>("MaxWeightGrams")
-                        .HasColumnType("decimal(18,2)")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)")
                         .HasColumnName("max_weight_grams");
 
                     b.Property<decimal>("MinWeightGrams")
-                        .HasColumnType("decimal(18,2)")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)")
                         .HasColumnName("min_weight_grams");
 
                     b.Property<string>("PostalCode")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
+                        .HasColumnType("nvarchar(20)")
                         .HasColumnName("postal_code");
 
                     b.Property<int>("PriceCents")
@@ -1292,13 +1337,14 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.Property<string>("RateName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("rate_name");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<int>("TenantId")
@@ -1307,9 +1353,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1326,38 +1372,41 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<bool>("IsOnline")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("bit")
                         .HasDefaultValue(true)
                         .HasColumnName("is_online");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)")
+                        .HasColumnType("nvarchar(200)")
                         .HasColumnName("name");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<string>("SubDomain")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("sub_domain");
 
                     b.Property<int>("TenantId")
@@ -1366,9 +1415,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1389,30 +1438,34 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("name");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<decimal>("TaxRate")
-                        .HasColumnType("decimal(18,2)")
+                        .HasPrecision(7, 5)
+                        .HasColumnType("decimal(7,5)")
                         .HasColumnName("tax_rate");
 
                     b.Property<int>("TenantId")
@@ -1421,9 +1474,9 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1439,44 +1492,53 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CustomDomain")
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("nvarchar(255)")
                         .HasColumnName("custom_domain");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)")
+                        .HasColumnType("nvarchar(200)")
                         .HasColumnName("name");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<string>("NotificationEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("notification_email");
+
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<string>("SubDomain")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("sub_domain");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("Id");
 
@@ -1499,31 +1561,32 @@ namespace AgileSouthwestCMSAPI.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("Role");
 
-                    b.Property<DateTime>("RowVersion")
+                    b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("rowversion")
                         .HasColumnName("row_version");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("DATETIME(6)")
+                        .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.HasKey("TenantId", "UserId");
 
@@ -1545,7 +1608,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("Customers")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("customer_tenant_fk");
 
@@ -1571,7 +1634,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("Images")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("image_tenant_fk");
 
@@ -1613,7 +1676,6 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Customer", "Customer")
                         .WithMany("Orders")
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("orders_customer_fk");
 
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.ShippingRate", "ShippingRate")
@@ -1625,7 +1687,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("Orders")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("orders_tenant_fk");
 
@@ -1649,7 +1711,6 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .WithMany("OrderItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("order_items_product_fk");
 
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.TaxCategory", "TaxCategory")
@@ -1661,7 +1722,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("OrderItems")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("order_items_tenant_fk");
 
@@ -1716,7 +1777,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("PaymentTransactions")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("payment_transactions_tenant_fk");
 
@@ -1736,7 +1797,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("Products")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("TaxCategory");
@@ -1763,7 +1824,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Image");
@@ -1784,7 +1845,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Product");
@@ -1803,7 +1864,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("ProductOption");
@@ -1840,7 +1901,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("TaxCategories")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Tenant");
@@ -1851,7 +1912,7 @@ namespace AgileSouthwestCMSAPI.Migrations
                     b.HasOne("AgileSouthwestCMSAPI.Domain.Entities.Tenant", "Tenant")
                         .WithMany("UserTenants")
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("user_tenant_tenant_fk");
 
