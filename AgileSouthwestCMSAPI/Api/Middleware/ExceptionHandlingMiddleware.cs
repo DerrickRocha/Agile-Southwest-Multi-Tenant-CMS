@@ -64,7 +64,7 @@ public class ExceptionHandlingMiddleware(RequestDelegate next)
             await WriteProblem(context, StatusCodes.Status499ClientClosedRequest, "ContactServiceError", error.Message);
 
         }
-        catch(Exception e)
+        catch
         {
             await WriteProblem(context, StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.");
         }
