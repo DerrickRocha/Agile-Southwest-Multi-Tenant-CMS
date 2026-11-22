@@ -66,7 +66,6 @@ public class ExceptionHandlingMiddleware(RequestDelegate next)
         }
         catch(Exception e)
         {
-            Console.WriteLine(e);
             await WriteProblem(context, StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.");
         }
     }
