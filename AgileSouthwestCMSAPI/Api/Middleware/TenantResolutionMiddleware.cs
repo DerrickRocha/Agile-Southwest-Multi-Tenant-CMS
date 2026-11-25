@@ -22,17 +22,6 @@ public class TenantResolutionMiddleware(RequestDelegate next)
             return;
         }
         
-        // User must be authenticated at this point
-        var user = context.User ?? throw new UnauthorizedAccessException("No user principal found");
-
-        var sub = (user.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                   ?? user.FindFirst("sub")?.Value);
-
-        if (string.IsNullOrEmpty(sub))
-        {
-            throw new UnauthorizedAccessException("User not found");
-        }
-
         // Tenant header required
         if (!context.Request.Headers.TryGetValue(TenantHeaders.TenantId, out var tenantHeader))
         {
@@ -42,6 +31,25 @@ public class TenantResolutionMiddleware(RequestDelegate next)
         if (!int.TryParse(tenantHeader, out var tenantId))
         {
             throw new BadHttpRequestException("Invalid tenant id");
+        }
+        
+        //todo: check if Skip auth attribute available.
+        
+        if (endpoint?.Metadata.GetMetadata<SkipUserResolutionAttribute>() != null)
+        {
+            await next(context);
+            return;
+        }
+        
+        // User must be authenticated at this point
+        var user = context.User ?? throw new UnauthorizedAccessException("No user principal found");
+
+        var sub = (user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                   ?? user.FindFirst("sub")?.Value);
+
+        if (string.IsNullOrEmpty(sub))
+        {
+            throw new UnauthorizedAccessException("User not found");
         }
 
         var membership = await db.UserTenants
