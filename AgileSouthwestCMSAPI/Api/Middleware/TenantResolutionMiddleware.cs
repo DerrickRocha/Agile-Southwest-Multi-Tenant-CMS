@@ -22,25 +22,6 @@ public class TenantResolutionMiddleware(RequestDelegate next)
             return;
         }
         
-        // Tenant header required
-        if (!context.Request.Headers.TryGetValue(TenantHeaders.TenantId, out var tenantHeader))
-        {
-            throw new BadHttpRequestException("Missing X-Tenant-Id header");
-        }
-
-        if (!int.TryParse(tenantHeader, out var tenantId))
-        {
-            throw new BadHttpRequestException("Invalid tenant id");
-        }
-        
-        //todo: check if Skip auth attribute available.
-        
-        if (endpoint?.Metadata.GetMetadata<SkipUserResolutionAttribute>() != null)
-        {
-            await next(context);
-            return;
-        }
-        
         // User must be authenticated at this point
         var user = context.User ?? throw new UnauthorizedAccessException("No user principal found");
 
@@ -50,6 +31,17 @@ public class TenantResolutionMiddleware(RequestDelegate next)
         if (string.IsNullOrEmpty(sub))
         {
             throw new UnauthorizedAccessException("User not found");
+        }
+
+        // Tenant header required
+        if (!context.Request.Headers.TryGetValue(TenantHeaders.TenantId, out var tenantHeader))
+        {
+            throw new BadHttpRequestException("Missing X-Tenant-Id header");
+        }
+
+        if (!int.TryParse(tenantHeader, out var tenantId))
+        {
+            throw new BadHttpRequestException("Invalid tenant id");
         }
 
         var membership = await db.UserTenants
