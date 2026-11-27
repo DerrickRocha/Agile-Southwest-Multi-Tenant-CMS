@@ -1,6 +1,4 @@
 namespace AgileSouthwestCMSAPI.Api.Middleware;
 
-public class SkipAuthenticationAttribute
-{
-    
-}
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public class SkipAuthenticationAttribute: Attribute;
