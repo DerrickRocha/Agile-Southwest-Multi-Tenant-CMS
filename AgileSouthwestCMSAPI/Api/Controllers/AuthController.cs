@@ -14,6 +14,11 @@ public class AuthController(
     ICognitoService cognito
 ) : ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetFeaturedProducts()
+    {
+        return await Task.FromResult(Ok());
+    }
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] SignupRequest request)
     {

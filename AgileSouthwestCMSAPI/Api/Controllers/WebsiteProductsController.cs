@@ -1,13 +1,13 @@
 using AgileSouthwestCMSAPI.Api.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AgileSouthwestCMSAPI.Api.Controllers.website;
+namespace AgileSouthwestCMSAPI.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
-//[SkipAuthentication]
-public class WebsiteProductsController: ControllerBase
+[SkipAuthentication]
+public class WebsiteProductsController(): ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetFeaturedProducts()
