@@ -1,4 +1,6 @@
 using AgileSouthwestCMSAPI.Api.Middleware;
+using AgileSouthwestCMSAPI.Api.Requests.Products;
+using AgileSouthwestCMSAPI.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgileSouthwestCMSAPI.Api.Controllers;
@@ -7,11 +9,15 @@ namespace AgileSouthwestCMSAPI.Api.Controllers;
 [Route("[controller]")]
 [Produces("application/json")]
 [SkipAuthentication]
-public class WebsiteProductsController(): ControllerBase
+public class WebsiteProductsController(
+    IProductsService productService
+) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetFeaturedProducts()
     {
-        return await Task.FromResult(Ok());
+        var query = new GetProductsQuery();
+        var featuredProducts = await productService.GetProducts(query);
+        return Ok(featuredProducts);
     }
 }

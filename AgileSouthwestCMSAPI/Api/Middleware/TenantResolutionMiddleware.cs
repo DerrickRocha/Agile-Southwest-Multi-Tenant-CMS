@@ -12,8 +12,7 @@ public class TenantResolutionMiddleware(RequestDelegate next)
     public async Task InvokeAsync(
         HttpContext context,
         CmsDbContext db,
-        ITenantContext tenantContext,
-        IWebsiteTenantContext websiteTenantContext)
+        ITenantContext tenantContext)
     {
         var endpoint = context.GetEndpoint();
 
@@ -42,8 +41,7 @@ public class TenantResolutionMiddleware(RequestDelegate next)
             {
                 throw new UnauthorizedAccessException("Tenant not found");
             }
-
-            websiteTenantContext.TenantId = tenant.Id;
+            tenantContext.Set(null, tenant, null);
             await next(context);
             return;
         }

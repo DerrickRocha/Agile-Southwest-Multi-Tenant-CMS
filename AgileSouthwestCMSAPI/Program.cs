@@ -176,7 +176,6 @@ builder.Services.AddScoped<IEmailSender, MailkitEmailSender>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantContext, TenantContext>();
 builder.Services.AddScoped<ICmsUserContext, CmsUserContext>();
-builder.Services.AddScoped<IWebsiteTenantContext, WebsiteTenantContext>();
 
 // Application services
 builder.Services.AddScoped<IAuthService, AuthService>();
