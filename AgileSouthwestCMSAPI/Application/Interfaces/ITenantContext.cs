@@ -9,5 +9,5 @@ public interface ITenantContext
     UserTenant? Membership { get; }
     bool IsResolved { get; }
 
-    void Set(CmsUser user, Tenant tenant, UserTenant membership);
+    void Set(CmsUser? user, Tenant? tenant, UserTenant? membership);
 }

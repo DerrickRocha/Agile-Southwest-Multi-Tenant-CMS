@@ -21,17 +21,6 @@ public class TenantResolutionMiddleware(RequestDelegate next)
             await next(context);
             return;
         }
-        
-        // User must be authenticated at this point
-        var user = context.User ?? throw new UnauthorizedAccessException("No user principal found");
-
-        var sub = (user.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                   ?? user.FindFirst("sub")?.Value);
-
-        if (string.IsNullOrEmpty(sub))
-        {
-            throw new UnauthorizedAccessException("User not found");
-        }
 
         // Tenant header required
         if (!context.Request.Headers.TryGetValue(TenantHeaders.TenantId, out var tenantHeader))
@@ -42,6 +31,30 @@ public class TenantResolutionMiddleware(RequestDelegate next)
         if (!int.TryParse(tenantHeader, out var tenantId))
         {
             throw new BadHttpRequestException("Invalid tenant id");
+        }
+
+        if (endpoint?.Metadata.GetMetadata<SkipAuthenticationAttribute>() != null)
+        {
+            var tenant = await db.Tenants
+                .FirstOrDefaultAsync(t => t.Id == tenantId);
+            if (tenant == null)
+            {
+                throw new UnauthorizedAccessException("Tenant not found");
+            }
+            tenantContext.Set(null, tenant, null);
+            await next(context);
+            return;
+        }
+
+        // User must be authenticated at this point
+        var user = context.User ?? throw new UnauthorizedAccessException("No user principal found");
+
+        var sub = (user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                   ?? user.FindFirst("sub")?.Value);
+
+        if (string.IsNullOrEmpty(sub))
+        {
+            throw new UnauthorizedAccessException("User not found");
         }
 
         var membership = await db.UserTenants
@@ -58,6 +71,7 @@ public class TenantResolutionMiddleware(RequestDelegate next)
         {
             throw new ForbiddenException("User is not a member of this tenant");
         }
+
         tenantContext.Set(membership.User, membership.Tenant, membership.ut);
 
         await next(context);
