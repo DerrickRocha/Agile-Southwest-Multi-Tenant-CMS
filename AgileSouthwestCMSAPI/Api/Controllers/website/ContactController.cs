@@ -3,14 +3,15 @@ using AgileSouthwestCMSAPI.Api.Requests.Contact;
 using AgileSouthwestCMSAPI.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AgileSouthwestCMSAPI.Api.Controllers;
+namespace AgileSouthwestCMSAPI.Api.Controllers.website;
 
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
-[SkipTenantResolution]
+[Website]
 public class ContactController(IContactService service): ControllerBase
 {
+    
     [HttpPost]
     public async Task<IActionResult> SubmitContactForm(SubmitContactFormRequest request)
     {
