@@ -33,7 +33,7 @@ public class TenantResolutionMiddleware(RequestDelegate next)
             throw new BadHttpRequestException("Invalid tenant id");
         }
 
-        if (endpoint?.Metadata.GetMetadata<SkipAuthenticationAttribute>() != null)
+        if (endpoint?.Metadata.GetMetadata<WebsiteAttribute>() != null)
         {
             var tenant = await db.Tenants
                 .FirstOrDefaultAsync(t => t.Id == tenantId);
