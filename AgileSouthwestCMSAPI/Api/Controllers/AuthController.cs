@@ -47,4 +47,11 @@ public class AuthController(
         await cognito.ResendConfirmationCodeAsync(request.Email);
         return Ok(new { message = "Confirmation code resent." });
     }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request)
+    {
+        var tokens = await service.RefreshAsync(request.RefreshToken);
+        return Ok(tokens);
+    }
 }
