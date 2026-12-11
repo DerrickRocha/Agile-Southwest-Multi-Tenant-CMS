@@ -13,6 +13,8 @@ public interface IAuthService
     public Task<SignupResult> SignupAsync(SignupRequest request);
 
     Task<TokenResult> AuthenticateAsync(string email, string password);
+
+    Task<TokenResult> RefreshAsync(string refreshToken);
 }
 
 public class AuthService(
@@ -107,6 +109,12 @@ public class AuthService(
         if (user.Status != UserStatus.Active)
             throw new InvalidOperationException("User is inactive.");
 
+        return tokens;
+    }
+
+    public async Task<TokenResult> RefreshAsync(string refreshToken)
+    {
+        var tokens = await cognito.RefreshAsync(refreshToken);
         return tokens;
     }
 

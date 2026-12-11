@@ -15,6 +15,8 @@ public interface ICognitoService
     Task ConfirmSignUpAsync(string email, string confirmationCode);
     Task ResendConfirmationCodeAsync(string email);
 
+    Task<TokenResult> RefreshAsync(string email);
+
     public Task<GetCognitoUserResult> GetUserAsync(string token);
     Task DeleteUserAsync(string sub);
     Task AdminAddUserToGroupAsync(string email, CognitoGroups group);
@@ -180,6 +182,70 @@ public class CognitoService(
         catch (TooManyRequestsException)
         {
             throw new CognitoValidationException("Too many requests. Please try again later.");
+        }
+    }
+
+    public async Task<TokenResult> RefreshAsync(string refreshToken)
+    {
+        var request = new GetTokensFromRefreshTokenRequest
+        {
+            ClientId = _settings.ClientId,
+            RefreshToken = refreshToken
+        };
+        try
+        {
+            var response = await provider.GetTokensFromRefreshTokenAsync(request);
+            var result = response.AuthenticationResult;
+            return new TokenResult
+            {
+                AccessToken = result.AccessToken,
+                IdToken = result.IdToken,
+                RefreshToken = result.RefreshToken
+            };
+        }
+        catch (ForbiddenException e)
+        {
+            throw new CognitoValidationException("Forbidden");
+        }
+        catch (InternalErrorException e)
+        {
+            throw new CognitoValidationException("Internal error");
+        }
+        catch (InvalidLambdaResponseException)
+        {
+            throw new CognitoValidationException("Invalid lambda response");
+        }
+        catch (InvalidParameterException)
+        {
+            throw new CognitoValidationException("Invalid parameter");
+        }
+        catch (NotAuthorizedException)
+        {
+            throw new CognitoValidationException("Not authorized");
+        }
+        catch (RefreshTokenReuseException)
+        {
+            throw new CognitoValidationException("Refresh can't be reused");
+        }
+        catch (ResourceNotFoundException)
+        {
+            throw new CognitoValidationException("Resource not found");
+        }
+        catch (TooManyRequestsException)
+        {
+            throw new CognitoValidationException("Too many requests");
+        }
+        catch (UnexpectedLambdaException)
+        {
+            throw new CognitoValidationException("Unexpected lambda");
+        }
+        catch (UserLambdaValidationException)
+        {
+            throw new CognitoValidationException("Couldn't validate lambda");
+        }
+        catch (UserNotFoundException)
+        {
+            throw new CognitoValidationException("User not found");
         }
     }
 
