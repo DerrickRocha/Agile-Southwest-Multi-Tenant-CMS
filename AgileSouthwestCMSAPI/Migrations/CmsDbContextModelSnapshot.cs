@@ -1122,8 +1122,11 @@ namespace AgileSouthwestCMSAPI.Migrations
                         .HasColumnName("product_id");
 
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasColumnType("varbinary(max)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int")

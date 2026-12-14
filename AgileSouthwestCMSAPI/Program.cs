@@ -56,7 +56,7 @@ if (!isTest) // Only add MySQL in non-test environments
        // serverOptions.ListenAnyIP(5100);
        
        serverOptions.AddServerHeader = false;
-       serverOptions.Limits.MaxRequestBodySize = 16_000;
+       serverOptions.Limits.MaxRequestBodySize = 3_000_000;
     
         // If you still have issues, you can explicitly bind to your specific IP:
         // serverOptions.Listen(IPAddress.Parse("10.0.0.124"), 5100);

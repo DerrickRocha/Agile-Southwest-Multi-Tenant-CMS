@@ -58,7 +58,7 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
         product.Description = request.Description!;
         product.BasePriceCents = request.BasePrice!.Value;
         product.IsActive = request.IsActive!.Value;
-        product.ProductOptions = MapToProductOptions(request.Options!);
+        product.ProductOptions = MapToProductOptions(request.Options!, tenant.Id);
 
         await database.SaveChangesAsync();
 
@@ -401,14 +401,16 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
         }
     }
 
-    private static ProductOption[] MapToProductOptions(ProductOptionRequest[] options)
+    private static ProductOption[] MapToProductOptions(ProductOptionRequest[] options, int tenantId)
     {
         return options.Select(option => new ProductOption
         {
             Name = option!.Name!,
             IsRequired = option.IsRequired!.Value,
+            TenantId = tenantId,
             ProductOptionChoices = (option.Choices ?? []).Select(choice => new ProductOptionChoice
             {
+                TenantId = tenantId,
                 Name = choice!.Name!,
                 PriceDeltaCents = choice.PriceDelta!.Value,
                 SalePriceDeltaCents = choice.SalePriceDelta!.Value,
@@ -429,7 +431,7 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
             Description = request.Description!,
             BasePriceCents = request.BasePrice!.Value,
             IsActive = request.IsActive!.Value, TaxCategory = taxCategory,
-            ProductOptions = MapToProductOptions(request.Options!)
+            ProductOptions = MapToProductOptions(request.Options!, tenantId)
         };
 
         database.Products.Add(product);
