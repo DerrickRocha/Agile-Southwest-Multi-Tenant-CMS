@@ -349,6 +349,10 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
                 .HasColumnType("datetime2(6)")
                 .IsRequired(false);
 
+            entity.Property(pi => pi.RowVersion)
+                .HasColumnName("row_version")
+                .IsRowVersion();
+
             // Relationships
             entity.HasOne(pi => pi.Product)
                 .WithMany(p => p.ProductImages)

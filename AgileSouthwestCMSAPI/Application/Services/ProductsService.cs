@@ -1,4 +1,5 @@
 using AgileSouthwestCMSAPI.Api.Requests.Products;
+using AgileSouthwestCMSAPI.Application.DTOs.ProductImages;
 using AgileSouthwestCMSAPI.Application.DTOs.Products;
 using AgileSouthwestCMSAPI.Application.Interfaces;
 using AgileSouthwestCMSAPI.Domain.Entities;
@@ -15,7 +16,7 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
     {
         var tenant = context.Tenant
                      ?? throw new UnauthorizedAccessException("Tenant not resolved.");
-        
+
         ValidateProductRequest(request);
 
         var strategy = database.Database.CreateExecutionStrategy();
@@ -58,7 +59,7 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
         product.Description = request.Description!;
         product.BasePriceCents = request.BasePrice!.Value;
         product.IsActive = request.IsActive!.Value;
-        product.ProductOptions = MapToProductOptions(request.Options!);
+        product.ProductOptions = MapToProductOptions(request.Options!, tenant.Id);
 
         await database.SaveChangesAsync();
 
@@ -217,7 +218,22 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
                             UpdatedAt = c.UpdatedAt
                         }
                     ).ToArray()
-                }).ToArray()
+                }).ToArray(),
+                ProductImages = p.ProductImages.Select(
+                    pi => new GetProductImageResult(
+                            pi.Id, 
+                            pi.TenantId,
+                            pi.ProductId,
+                            pi.Product.Name, 
+                            pi.ImageId, 
+                            pi.Image.Url,
+                            pi.Image.OriginalFileName, 
+                            pi.IsPrimary,
+                            pi.Position,
+                            pi.CreatedAt,
+                            pi.UpdatedAt
+                        )
+                    ).ToArray()
             });
 
         if (!string.IsNullOrWhiteSpace(query.Search))
@@ -401,14 +417,16 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
         }
     }
 
-    private static ProductOption[] MapToProductOptions(ProductOptionRequest[] options)
+    private static ProductOption[] MapToProductOptions(ProductOptionRequest[] options, int tenantId)
     {
         return options.Select(option => new ProductOption
         {
             Name = option!.Name!,
             IsRequired = option.IsRequired!.Value,
+            TenantId = tenantId,
             ProductOptionChoices = (option.Choices ?? []).Select(choice => new ProductOptionChoice
             {
+                TenantId = tenantId,
                 Name = choice!.Name!,
                 PriceDeltaCents = choice.PriceDelta!.Value,
                 SalePriceDeltaCents = choice.SalePriceDelta!.Value,
@@ -420,7 +438,8 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
     private async Task<ProductResult> WriteProduct(ProductRequest request, int tenantId)
     {
         var taxCategory =
-             await database.TaxCategories.FirstOrDefaultAsync(tc => tc.TenantId == tenantId && tc.Id == request.TaxCategoryId) ??
+            await database.TaxCategories.FirstOrDefaultAsync(tc =>
+                tc.TenantId == tenantId && tc.Id == request.TaxCategoryId) ??
             throw new InvalidOperationException("Tax category not found.");
         var product = new Product
         {
@@ -429,7 +448,7 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
             Description = request.Description!,
             BasePriceCents = request.BasePrice!.Value,
             IsActive = request.IsActive!.Value, TaxCategory = taxCategory,
-            ProductOptions = MapToProductOptions(request.Options!)
+            ProductOptions = MapToProductOptions(request.Options!, tenantId)
         };
 
         database.Products.Add(product);
