@@ -1,3 +1,5 @@
+using AgileSouthwestCMSAPI.Application.DTOs.ProductImages;
+
 namespace AgileSouthwestCMSAPI.Application.DTOs.Products;
 
 public class ProductResult
@@ -11,5 +13,6 @@ public class ProductResult
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public ProductOptionResult[] ProductOptions { get; set; }
+    public GetProductImageResult[] ProductImages { get; set; }
     
 }

@@ -1,4 +1,5 @@
 using AgileSouthwestCMSAPI.Api.Requests.Products;
+using AgileSouthwestCMSAPI.Application.DTOs.ProductImages;
 using AgileSouthwestCMSAPI.Application.DTOs.Products;
 using AgileSouthwestCMSAPI.Application.Interfaces;
 using AgileSouthwestCMSAPI.Domain.Entities;
@@ -15,7 +16,7 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
     {
         var tenant = context.Tenant
                      ?? throw new UnauthorizedAccessException("Tenant not resolved.");
-        
+
         ValidateProductRequest(request);
 
         var strategy = database.Database.CreateExecutionStrategy();
@@ -217,7 +218,22 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
                             UpdatedAt = c.UpdatedAt
                         }
                     ).ToArray()
-                }).ToArray()
+                }).ToArray(),
+                ProductImages = p.ProductImages.Select(
+                    pi => new GetProductImageResult(
+                            pi.Id, 
+                            pi.TenantId,
+                            pi.ProductId,
+                            pi.Product.Name, 
+                            pi.ImageId, 
+                            pi.Image.Url,
+                            pi.Image.OriginalFileName, 
+                            pi.IsPrimary,
+                            pi.Position,
+                            pi.CreatedAt,
+                            pi.UpdatedAt
+                        )
+                    ).ToArray()
             });
 
         if (!string.IsNullOrWhiteSpace(query.Search))
@@ -422,7 +438,8 @@ public class ProductsService(ITenantContext context, CmsDbContext database, bool
     private async Task<ProductResult> WriteProduct(ProductRequest request, int tenantId)
     {
         var taxCategory =
-             await database.TaxCategories.FirstOrDefaultAsync(tc => tc.TenantId == tenantId && tc.Id == request.TaxCategoryId) ??
+            await database.TaxCategories.FirstOrDefaultAsync(tc =>
+                tc.TenantId == tenantId && tc.Id == request.TaxCategoryId) ??
             throw new InvalidOperationException("Tax category not found.");
         var product = new Product
         {
